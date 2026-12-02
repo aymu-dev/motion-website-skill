@@ -1,0 +1,134 @@
+---
+/**
+ * Saltline: an open-water swim club hero. A full-bleed aerial photo of the sea runs as a live
+ * fluid simulation (SaltlineFluid island, raw WebGL2): moving the pointer stirs the water and
+ * leaves foam. The <img> is the first paint and the fallback; the copy is real DOM text over a
+ * uniformly dimmed photo. Colours read the saltline colour tokens with fallbacks; fonts read the
+ * display, sans and mono font tokens. The photo is a prop with no default: without it the section
+ * shows a flat sea tone and the water stirs over a procedural texture of deep blue bands.
+ */
+import SaltlineFluid from './SaltlineFluid';
+
+export interface Props {
+  /** Optional id on the root element, for in-page links. */
+  id?: string;
+  /** Heading element for the title. */
+  headingLevel?: 'h1' | 'h2';
+  brand?: string;
+  nav?: { label: string; href: string }[];
+  /** Aerial sea photo URL, shown full-bleed with object-cover (needs CORS for the water effect). No default. */
+  photo?: string;
+  photoAlt?: string;
+  /** Small label above the title; empty hides it. */
+  eyebrow?: string;
+  /** Title lines, one block per line. */
+  title?: string[];
+  /** The four "next swim" figures. */
+  stats?: { label: string; value: string }[];
+  /** Header call to action. */
+  headerCta?: { label: string; href: string };
+  cta?: { label: string; href: string };
+  secondary?: { label: string; href: string };
+}
+
+const {
+  id,
+  headingLevel = 'h1',
+  brand = 'Saltline',
+  nav = [
+    { label: 'Swims', href: '#swims' },
+    { label: 'Coaching', href: '#coaching' },
+    { label: 'Tide table', href: '#tides' },
+    { label: 'Club', href: '#club' },
+  ],
+  photo,
+  photoAlt = '',
+  eyebrow = 'Open-water swim club · Est. 2016 · Move to stir the sea',
+  title = ['Cold water,', 'warm crew.'],
+  stats = [
+    { label: 'Next swim', value: 'Sat 07:10' },
+    { label: 'Meet at', value: 'North Pier' },
+    { label: 'Water', value: '14 °C' },
+    { label: 'Swell', value: '0.6 m' },
+  ],
+  headerCta = { label: 'Join a swim', href: '#join' },
+  cta = { label: 'Book your first swim', href: '#join' },
+  secondary = { label: 'See the tide table', href: '#tides' },
+} = Astro.props;
+
+const Heading = headingLevel;
+const titleId = `${id ?? 'heroes-saltline'}-title`;
+const menuId = `${id ?? 'heroes-saltline'}-menu`;
+const lineIn = 'motion-safe:starting:opacity-0 motion-safe:starting:translate-y-3.5 motion-safe:starting:blur-[10px] transition-[opacity,translate,filter] duration-900 ease-[cubic-bezier(0.2,0.7,0.2,1)]';
+---
+
+<section
+  id={id}
+  data-section="heroes-saltline"
+  class="relative isolate flex min-h-svh flex-col overflow-hidden bg-(--color-saltline-sea,#0a2230) text-(--color-saltline-paper,#f3eee6) font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif)"
+  aria-labelledby={titleId}
+>
+  {photo ? (
+    <img src={photo} alt={photoAlt} crossorigin="anonymous" fetchpriority="high" class="absolute inset-0 -z-20 size-full object-cover brightness-[0.76]" />
+  ) : (
+    <div aria-hidden="true" class="absolute inset-0 -z-20 bg-(--color-saltline-sea-2,#0d2b3c)"></div>
+  )}
+  <div class="absolute inset-0 -z-10"><SaltlineFluid client:idle src={photo} dim={0.76} /></div>
+
+  <header class="relative z-10 mx-auto flex w-full max-w-(--container-site,82rem) items-center justify-between gap-6 px-5 pt-6 sm:px-8 sm:pt-8">
+    <a href="/" class="rounded-(--radius-pill,999px) bg-(--color-saltline-sea,#0a2230) px-4 py-2 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-lg font-[750] tracking-[0.02em] uppercase [font-stretch:80%]">{brand}</a>
+    <nav aria-label="Main" class="hidden md:block">
+      <ul class="flex gap-7 rounded-(--radius-pill,999px) bg-(--color-saltline-sea,#0a2230) px-6 py-2.5 text-sm text-(--color-saltline-muted,rgb(243_238_230/0.62))">
+        {nav.map((n) => <li><a href={n.href} class="transition-colors hover:text-(--color-saltline-paper,#f3eee6)">{n.label}</a></li>)}
+      </ul>
+    </nav>
+    <div class="flex items-center gap-2">
+      <a href={headerCta.href} class="rounded-(--radius-pill,999px) bg-(--color-saltline-paper,#f3eee6) px-4 py-2 text-sm font-semibold text-(--color-saltline-sea,#0a2230) transition-opacity hover:opacity-85">{headerCta.label}</a>
+      <button type="button" data-menu-toggle aria-expanded="false" aria-controls={menuId} class="rounded-(--radius-pill,999px) bg-(--color-saltline-sea,#0a2230) px-4 py-2 text-sm font-medium md:hidden">Menu</button>
+    </div>
+    <nav id={menuId} hidden aria-label="Main" class="absolute inset-x-5 top-full mt-2 rounded-2xl bg-(--color-saltline-sea,#0a2230) p-2 text-sm md:hidden">
+      <ul class="grid gap-1">
+        {nav.map((n) => <li><a href={n.href} class="block rounded-xl px-4 py-3 text-(--color-saltline-paper,#f3eee6) hover:bg-(--color-saltline-paper,#f3eee6) hover:text-(--color-saltline-sea,#0a2230)">{n.label}</a></li>)}
+      </ul>
+    </nav>
+  </header>
+
+  <div class="pointer-events-none mx-auto flex w-full max-w-(--container-site,82rem) flex-1 flex-col justify-end px-5 pb-6 pt-28 sm:px-8 sm:pb-8">
+    {eyebrow && <p class={`self-start rounded-(--radius-pill,999px) bg-(--color-saltline-sea,#0a2230) px-3 py-1.5 font-(family-name:--font-mono,ui-monospace,Menlo,monospace) text-[11px] uppercase tracking-[0.18em] ${lineIn}`}>{eyebrow}</p>}
+    <Heading id={titleId} class="mt-4 font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-[clamp(4rem,13.5vw,13rem)] font-[800] uppercase leading-[0.8] tracking-[-0.02em] [font-stretch:72%]">
+      {title.map((line, i) => <span class={`block ${lineIn}`} style={`transition-delay:${120 * (i + 1)}ms`}>{line}</span>)}
+    </Heading>
+    <div class="mt-8 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+      <dl class={`pointer-events-auto grid w-full grid-cols-2 gap-px overflow-hidden rounded-2xl bg-(--color-saltline-sea,#0a2230) text-sm sm:w-auto sm:grid-cols-4 delay-380 ${lineIn}`}>
+        {stats.map((s) => (
+          <div class="bg-(--color-saltline-sea,#0a2230) px-5 py-4">
+            <dt class="font-(family-name:--font-mono,ui-monospace,Menlo,monospace) text-[10px] uppercase tracking-[0.16em] text-(--color-saltline-muted,rgb(243_238_230/0.62))">{s.label}</dt>
+            <dd class="mt-1 text-lg font-semibold tabular-nums">{s.value}</dd>
+          </div>
+        ))}
+      </dl>
+      <div class={`pointer-events-auto flex flex-wrap gap-3 delay-460 ${lineIn}`}>
+        <a href={cta.href} class="rounded-(--radius-pill,999px) bg-(--color-saltline-paper,#f3eee6) px-6 py-3.5 text-sm font-semibold text-(--color-saltline-sea,#0a2230) transition-opacity hover:opacity-90">{cta.label}</a>
+        <a href={secondary.href} class="rounded-(--radius-pill,999px) bg-(--color-saltline-sea,#0a2230) px-6 py-3.5 text-sm font-medium transition-colors hover:bg-(--color-saltline-paper,#f3eee6) hover:text-(--color-saltline-sea,#0a2230)">{secondary.label}</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Mobile menu: per instance, scoped to this section's root. Escape closes it and returns focus.
+  function bindMenus() {
+    document.querySelectorAll<HTMLButtonElement>('[data-section="heroes-saltline"] [data-menu-toggle]').forEach((btn) => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = '1';
+      const menu = document.getElementById(btn.getAttribute('aria-controls') ?? '');
+      if (!menu) return;
+      const set = (open: boolean) => { btn.setAttribute('aria-expanded', String(open)); menu.hidden = !open; };
+      btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+      menu.addEventListener('keydown', (e) => { if (e.key === 'Escape') { set(false); btn.focus(); } });
+      btn.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+    });
+  }
+  bindMenus();
+  document.addEventListener('astro:page-load', bindMenus);
+</script>

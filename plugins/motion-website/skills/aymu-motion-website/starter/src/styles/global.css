@@ -1,0 +1,30 @@
+@import "tailwindcss";
+@import "@fontsource/instrument-serif/400.css";
+@import "@fontsource/instrument-serif/400-italic.css";
+@import "@fontsource-variable/inter-tight";
+@import "@fontsource-variable/archivo/wdth.css";
+
+/* One block for the whole look. Sections read these names, each with a built-in fallback,
+   so change the values and keep the names. */
+@theme {
+  --font-display: "Archivo Variable", "Archivo", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Tight Variable", "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+  --font-serif: "Instrument Serif", ui-serif, Georgia, "Times New Roman", serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --container-site: 82rem;
+  --radius-pill: 999px;
+
+  --color-night: #0b0a09;
+  --color-night-2: #151311;
+  --color-paper: #f3eee6;
+  --color-paper-muted: rgb(243 238 230 / 0.62);
+}
+
+@layer base {
+  html {
+    background-color: var(--color-night);
+    color: var(--color-paper);
+    font-family: var(--font-sans);
+    -webkit-text-size-adjust: 100%;
+  }
+}

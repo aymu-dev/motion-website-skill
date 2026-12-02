@@ -1,0 +1,135 @@
+---
+/**
+ * Outpost: a remote-cabin stays hero told as a 3D camera fly-through (OutpostScene island).
+ * A dim oak table with a paper booking card; scrolling glides down to the card, which types the
+ * booking and gets stamped, dives into the photo printed on it, and lands in the full-bleed
+ * landscape where the stay's numbers count up. The inline script below decides before first
+ * paint, for this section only: with WebGL2 and motion allowed it runs the scene (dark stage,
+ * 420svh scroll); otherwise it shows the static view (photo, headline and booking panel, 100svh).
+ * Colours read --color-outpost-* tokens with fallbacks; fonts read the serif and sans font tokens.
+ * The photo is a prop with no default: without it the card and the landscape show a neutral slot.
+ */
+import OutpostScene from './OutpostScene';
+import { booking as sampleBooking, stay as sampleStay } from './data';
+
+interface Props {
+  /** Optional id on the root element, for in-page links. */
+  id?: string;
+  /** Heading element for the title. */
+  headingLevel?: 'h1' | 'h2';
+  brand?: string;
+  nav?: { label: string; href: string }[];
+  /** Landscape photo URL, used 16:10 (card print, poster and the landscape). No default. */
+  photo?: string;
+  photoAlt?: string;
+  eyebrow?: string;
+  title?: string;
+  body?: string;
+  finale?: string;
+  booking?: typeof sampleBooking;
+  stay?: typeof sampleStay;
+  chapters?: string[];
+  cta?: { label: string; href: string };
+  secondary?: { label: string; href: string };
+}
+
+const {
+  id,
+  headingLevel = 'h1',
+  brand = 'Outpost',
+  nav = [
+    { label: 'Cabins', href: '#cabins' },
+    { label: 'Regions', href: '#regions' },
+    { label: 'Gift a stay', href: '#gift' },
+    { label: 'Journal', href: '#journal' },
+  ],
+  photo,
+  photoAlt = 'Landscape photo',
+  eyebrow = 'Remote cabins in Norway, Scotland and the Faroes',
+  title = 'Wake up somewhere quiet.',
+  body = 'Off-grid cabins at the end of the road. Real beds, a wood stove, no signal, and water outside the door.',
+  finale = "You're already here.",
+  booking = sampleBooking,
+  stay = sampleStay,
+  chapters = ['Find a cabin', 'Book it', 'Step through', 'Arrive'],
+  cta = { label: 'Check dates', href: '#dates' },
+  secondary = { label: 'See Rorbu No. 7', href: '#cabins' },
+} = Astro.props;
+
+const titleId = `${id ?? 'heroes-outpost'}-title`;
+const menuId = `${id ?? 'heroes-outpost'}-menu`;
+---
+
+<section
+  id={id}
+  data-section="heroes-outpost"
+  class="group/op relative bg-(--color-outpost-night,#0c0907) text-(--color-outpost-paper,#f1ebe1) font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif)"
+  aria-labelledby={titleId}
+>
+  <script is:inline>
+    (function (s) {
+      try {
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        var g = document.createElement('canvas').getContext('webgl2');
+        if (!g) return;
+        var x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext();
+        s.dataset.scene = '1';
+      } catch (e) {}
+    })(document.currentScript.parentElement);
+  </script>
+
+  <div class="absolute inset-x-0 top-0 z-10 group-data-[scene]/op:sticky group-data-[scene]/op:h-0">
+  <header class="relative mx-auto flex max-w-(--container-site,82rem) items-center justify-between gap-6 px-5 pt-5 sm:px-8 sm:pt-7">
+    <a href="/" class="rounded-(--radius-pill,999px) bg-(--color-outpost-ink,#17120e) px-4 pb-1.5 pt-1 font-(family-name:--font-serif,ui-serif,Georgia,serif) text-[1.6rem] leading-none tracking-[-0.01em] motion-safe:starting:opacity-0 motion-safe:starting:-translate-y-2 transition duration-700">{brand}</a>
+    <nav aria-label="Main" class="hidden md:block motion-safe:starting:opacity-0 motion-safe:starting:-translate-y-2 transition duration-700 delay-100">
+      <ul class="flex gap-1 rounded-(--radius-pill,999px) bg-(--color-outpost-ink,#17120e) p-1 text-sm">
+        {nav.map((n) => <li><a href={n.href} class="block rounded-(--radius-pill,999px) px-4 py-1.5 text-(--color-outpost-muted,rgb(241_235_225/0.66)) transition-colors hover:bg-(--color-outpost-paper,#f1ebe1) hover:text-(--color-outpost-night,#0c0907)">{n.label}</a></li>)}
+      </ul>
+    </nav>
+    <div class="flex items-center gap-2">
+      <a href={cta.href} class="rounded-(--radius-pill,999px) bg-(--color-outpost-paper,#f1ebe1) px-4 py-2 text-sm font-semibold text-(--color-outpost-night,#0c0907) transition-opacity hover:opacity-85 motion-safe:starting:opacity-0 motion-safe:starting:-translate-y-2 duration-700 delay-200">{cta.label}</a>
+      <button type="button" data-menu-toggle aria-expanded="false" aria-controls={menuId} class="rounded-(--radius-pill,999px) bg-(--color-outpost-ink,#17120e) px-4 py-2 text-sm font-medium md:hidden">Menu</button>
+    </div>
+    <nav id={menuId} hidden aria-label="Main" class="absolute inset-x-5 top-full mt-2 rounded-2xl bg-(--color-outpost-ink,#17120e) p-2 text-sm md:hidden">
+      <ul class="grid gap-1">
+        {nav.map((n) => <li><a href={n.href} class="block rounded-xl px-4 py-3 text-(--color-outpost-paper,#f1ebe1) hover:bg-(--color-outpost-paper,#f1ebe1) hover:text-(--color-outpost-night,#0c0907)">{n.label}</a></li>)}
+      </ul>
+    </nav>
+  </header>
+  </div>
+
+  <OutpostScene
+    client:load
+    print={photo}
+    alt={photoAlt}
+    headingLevel={headingLevel}
+    titleId={titleId}
+    eyebrow={eyebrow}
+    title={title}
+    body={body}
+    finale={finale}
+    booking={booking}
+    stay={stay}
+    chapters={chapters}
+    cta={cta}
+    secondary={secondary}
+  />
+</section>
+
+<script>
+  // Mobile menu: per instance, scoped to this section's root. Escape closes it and returns focus.
+  function bindMenus() {
+    document.querySelectorAll<HTMLButtonElement>('[data-section="heroes-outpost"] [data-menu-toggle]').forEach((btn) => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = '1';
+      const menu = document.getElementById(btn.getAttribute('aria-controls') ?? '');
+      if (!menu) return;
+      const set = (open: boolean) => { btn.setAttribute('aria-expanded', String(open)); menu.hidden = !open; };
+      btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+      menu.addEventListener('keydown', (e) => { if (e.key === 'Escape') { set(false); btn.focus(); } });
+      btn.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+    });
+  }
+  bindMenus();
+  document.addEventListener('astro:page-load', bindMenus);
+</script>

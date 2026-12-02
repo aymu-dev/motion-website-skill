@@ -1,0 +1,119 @@
+---
+/**
+ * Swarm: a portrait and film studio hero. The portrait is drawn by WebGL2 points in the photo's
+ * own colours; the pointer pushes them aside and scrolling pulls them into the studio name
+ * (SwarmScene island). The header sits over the sticky stage.
+ * The portrait is a prop with no default: without it the points sample a neutral abstract form
+ * and the first paint shows a flat slot in the same frame.
+ */
+import SwarmScene from './SwarmScene';
+
+export interface Props {
+  /** Optional id on the root element, for in-page links. */
+  id?: string;
+  /** Heading element for the title. */
+  headingLevel?: 'h1' | 'h2';
+  /** Studio name in the header. */
+  brand?: string;
+  /** Header links; below 640px they move into the Menu panel. */
+  nav?: { label: string; href: string }[];
+  /** Portrait photo URL, cropped 0.78:1 (portrait). No default: without it the points draw a neutral abstract form. */
+  portrait?: string;
+  /** Alt text for the portrait, or the label of the neutral slot without one. */
+  portraitAlt?: string;
+  /** The word the points gather into at the end of the scroll. */
+  word?: string;
+  /** Small label above the title. */
+  eyebrow?: string;
+  /** Title lines; the last one is set in italics. */
+  lines?: string[];
+  /** Paragraph under the title. */
+  body?: string;
+  /** Line above the end call to action. */
+  tagline?: string;
+  /** Call to action in the header and at the end of the scroll. */
+  cta?: { label: string; href: string };
+  /** Interaction hint at the bottom of the stage (wide screens). */
+  hint?: string;
+}
+
+const {
+  id,
+  headingLevel = 'h1',
+  brand = 'Kestrel',
+  nav = [
+    { label: 'Portraits', href: '#portraits' },
+    { label: 'Films', href: '#films' },
+    { label: 'Studio', href: '#studio' },
+  ],
+  portrait,
+  portraitAlt = portrait ? 'Portrait photo' : 'Portrait photo placeholder',
+  word = 'KESTREL',
+  eyebrow = 'Portrait & film studio · Lisbon',
+  lines = ['Faces worth', 'a second look.'],
+  body = 'Studio portraits and short films for people who hate having their photo taken. Move across the image, then scroll.',
+  tagline = 'Portraits · Films · Since 2014',
+  cta = { label: 'Book a sitting', href: '#book' },
+  hint = 'Move across the image · scroll to see the name',
+} = Astro.props;
+
+const titleId = `${id ?? 'heroes-swarm'}-title`;
+const menuId = `${id ?? 'heroes-swarm'}-menu`;
+---
+
+<section
+  id={id}
+  data-section="heroes-swarm"
+  class="relative bg-(--color-night,#0b0a09) text-(--color-paper,#f3eee6) font-(family-name:--font-sans,ui-sans-serif,system-ui,sans-serif)"
+  aria-labelledby={titleId}
+>
+  <header class="absolute inset-x-0 top-0 z-10 mx-auto flex max-w-(--container-site,82rem) items-center justify-between gap-6 px-5 pt-6 sm:px-8 sm:pt-8">
+    <a href="/" class="font-(family-name:--font-display,ui-sans-serif,system-ui,sans-serif) text-xl font-[800] uppercase tracking-[0.04em] [font-stretch:75%]">{brand}</a>
+    <nav aria-label="Main" class="hidden sm:block">
+      <ul class="flex gap-8 text-sm text-(--color-paper-muted,rgb(243_238_230/0.62))">
+        {nav.map((n) => <li><a href={n.href} class="transition-colors hover:text-(--color-paper,#f3eee6)">{n.label}</a></li>)}
+      </ul>
+    </nav>
+    <div class="flex items-center gap-2">
+      <a href={cta.href} class="rounded-(--radius-pill,999px) bg-(--color-paper,#f3eee6) px-4 py-2 text-sm font-semibold text-(--color-night,#0b0a09) transition-opacity hover:opacity-85">{cta.label}</a>
+      <button type="button" data-menu-toggle aria-expanded="false" aria-controls={menuId} class="rounded-(--radius-pill,999px) bg-(--color-night-2,#151311) px-4 py-2 text-sm font-medium sm:hidden">Menu</button>
+    </div>
+    <nav id={menuId} hidden aria-label="Main" class="absolute inset-x-5 top-full mt-2 rounded-2xl bg-(--color-night-2,#151311) p-2 text-sm sm:hidden">
+      <ul class="grid gap-1">
+        {nav.map((n) => <li><a href={n.href} class="block rounded-xl px-4 py-3 text-(--color-paper,#f3eee6) hover:bg-(--color-paper,#f3eee6) hover:text-(--color-night,#0b0a09)">{n.label}</a></li>)}
+      </ul>
+    </nav>
+  </header>
+  <SwarmScene
+    client:idle
+    src={portrait}
+    alt={portraitAlt}
+    headingLevel={headingLevel}
+    titleId={titleId}
+    word={word}
+    eyebrow={eyebrow}
+    lines={lines}
+    body={body}
+    tagline={tagline}
+    cta={cta}
+    hint={hint}
+  />
+</section>
+
+<script>
+  // Mobile menu: per instance, scoped to this section's root. Escape closes it and returns focus.
+  function bindMenus() {
+    document.querySelectorAll<HTMLButtonElement>('[data-section="heroes-swarm"] [data-menu-toggle]').forEach((btn) => {
+      if (btn.dataset.bound) return;
+      btn.dataset.bound = '1';
+      const menu = document.getElementById(btn.getAttribute('aria-controls') ?? '');
+      if (!menu) return;
+      const set = (open: boolean) => { btn.setAttribute('aria-expanded', String(open)); menu.hidden = !open; };
+      btn.addEventListener('click', () => set(btn.getAttribute('aria-expanded') !== 'true'));
+      menu.addEventListener('keydown', (e) => { if (e.key === 'Escape') { set(false); btn.focus(); } });
+      btn.addEventListener('keydown', (e) => { if (e.key === 'Escape') set(false); });
+    });
+  }
+  bindMenus();
+  document.addEventListener('astro:page-load', bindMenus);
+</script>

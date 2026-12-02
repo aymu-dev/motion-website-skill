@@ -1,8 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "motion-website",
-  "displayName": "Aymu Motion Website",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "description": "Websites and landing pages with a WebGL or scroll-driven hero, in Next.js, React or Astro, started from the full source of real Aymu hero sections and checked with screenshots down the scroll on desktop and phone.",
   "author": {
     "name": "Aymu",

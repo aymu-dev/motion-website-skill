@@ -1,6 +1,9 @@
 # Aymu Motion Website
 
-**A free Claude skill for websites whose hero does something. Next.js, React or Astro.**
+**A free AI agent skill for websites whose hero does something. Next.js, React or Astro.**
+
+Works in Claude Code, Codex, GitHub Copilot, Gemini CLI, Cursor and other agents that read
+[Agent Skills](https://agentskills.io).
 
 Ask an AI for a landing page and you usually get a stack of cards that fade in. The pages people
 share have one moment that makes them stop: the camera flies into a photo, a face turns into points of
@@ -11,7 +14,7 @@ sections**, not a description of one.
 ![Outpost, Swarm and Saltline, the three free heroes in this skill](docs/shelf.jpg)
 <sub>The three free heroes: Outpost, Swarm, Saltline. Live demo: <a href="https://heroes.aymu.dev/?utm_source=github&utm_campaign=motion-website-skill#heroes-outpost">heroes.aymu.dev</a></sub>
 
-## What Claude does with it
+## What your agent does with it
 
 1. **Pins down the brief**, and names the page's moment in one sentence.
 2. **Picks a starting build**: the closest hero, or, for an Astro site, one of five free full-site templates.
@@ -61,6 +64,16 @@ sections**, not a description of one.
 [aymu-motion-website.zip](https://github.com/aymu-dev/motion-website-skill/releases/latest/download/aymu-motion-website.zip),
 then go to Customize → Skills → Upload a skill. Code execution needs to be on.
 
+**Codex, GitHub Copilot, Gemini CLI, Cursor and other agents.** One command installs it into
+`.agents/skills/`, the skills folder these agents read:
+
+```
+npx skills add aymu-dev/motion-website-skill
+```
+
+Or copy `plugins/motion-website/skills/aymu-motion-website` into your agent's skills folder yourself
+(for example `.agents/skills/`).
+
 **For the screenshots**, once per project:
 
 ```
@@ -88,7 +101,7 @@ npm i -D playwright && npx playwright install chromium
 
 These are the free shelf of [Aymu](https://aymu.dev/?utm_source=github&utm_campaign=motion-website-skill),
 which has 1,000+ Astro templates and sections built the same way. With the Aymu MCP server connected,
-Claude can search the whole library and install a build straight into an Astro project, and this skill
+your agent can search the whole library and install a build straight into an Astro project, and this skill
 uses it automatically. The installer shows every file first and never overwrites yours.
 
 Connect it in Claude Code (you sign in to Aymu in the browser; no key goes in the command):
@@ -97,6 +110,8 @@ Connect it in Claude Code (you sign in to Aymu in the browser; no key goes in th
 claude mcp add --transport http --scope user aymu https://mcp.aymu.dev/mcp
 claude mcp login aymu
 ```
+
+In other agents, add the remote MCP server `https://mcp.aymu.dev/mcp` (Streamable HTTP) and sign in when it asks.
 
 ## Licence
 
